@@ -5,15 +5,15 @@
 
 const TAMANHO_TABULEIRO = 6;
 
-// Definição das 10 fases com dificuldade crescente.
-// Cada fase representa um desafio de organização de espaço na memória do computador.
-// 0 = célula vazia, 1 = bloco inicial (cinza) que precisa ser limpo.
+// Definição das 10 fases com mais opções de peças na bandeja.
+// Algumas peças são "distratoras": o jogador precisa escolher apenas as que
+// encaixam perfeitamente para limpar o tabuleiro sem deixar sobras!
 const FASES = [
   {
     numero: 1,
-    dicaInicial: "Fase 1: Complete a linha de baixo encaixando a barra de 3 blocos.",
-    dicaErro: "Dica de lógica: Observe onde faltam 3 espaços seguidos na mesma linha.",
-    explicacaoAcerto: "Perfeito! Completar uma linha inteira libera esse espaço na memória.",
+    dicaInicial: "Fase 1: Escolha entre as 3 opções a peça que completa a linha de baixo.",
+    dicaErro: "Dica de lógica: Conte quantos espaços vazios existem na última linha (são 3!).",
+    explicacaoAcerto: "Perfeito! Você escolheu a barra de 3 blocos e liberou a linha inteira.",
     tabuleiro: [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
@@ -23,14 +23,16 @@ const FASES = [
       [1, 1, 1, 0, 0, 0]
     ],
     pecas: [
-      { cor: "bloco-2", matriz: [[1, 1, 1]] }
+      { cor: "bloco-1", matriz: [[1, 1]] },
+      { cor: "bloco-2", matriz: [[1, 1, 1]] },
+      { cor: "bloco-4", matriz: [[1, 1], [1, 1]] }
     ]
   },
   {
     numero: 2,
-    dicaInicial: "Fase 2: Complete a coluna da esquerda usando a peça vertical.",
-    dicaErro: "Dica de lógica: Linhas são horizontais e colunas são verticais. Preencha a coluna!",
-    explicacaoAcerto: "Muito bem! Tanto linhas quanto colunas completas limpam os blocos.",
+    dicaInicial: "Fase 2: Complete a coluna da esquerda escolhendo a peça vertical certa.",
+    dicaErro: "Dica de lógica: A coluna precisa de 3 blocos na vertical para fechar.",
+    explicacaoAcerto: "Muito bem! Escolher a orientação certa (vertical) resolveu a coluna.",
     tabuleiro: [
       [1, 0, 0, 0, 0, 0],
       [1, 0, 0, 0, 0, 0],
@@ -40,14 +42,16 @@ const FASES = [
       [0, 0, 0, 0, 0, 0]
     ],
     pecas: [
-      { cor: "bloco-3", matriz: [[1], [1], [1]] }
+      { cor: "bloco-5", matriz: [[1, 1, 1]] },
+      { cor: "bloco-3", matriz: [[1], [1], [1]] },
+      { cor: "bloco-1", matriz: [[1], [1]] }
     ]
   },
   {
     numero: 3,
-    dicaInicial: "Fase 3: Use as duas peças para limpar duas linhas de uma vez.",
-    dicaErro: "Dica de lógica: Encaixe a peça maior onde há 4 espaços e a menor onde há 2.",
-    explicacaoAcerto: "Excelente! Você identificou o padrão de tamanho de cada espaço vazio.",
+    dicaInicial: "Fase 3: Você tem 4 peças na bandeja, mas só precisa de 2 para limpar tudo!",
+    dicaErro: "Dica de lógica: Use a barra de 4 blocos embaixo e a de 2 blocos na linha de cima.",
+    explicacaoAcerto: "Excelente! Ignorar as peças que não servem economiza espaço na memória.",
     tabuleiro: [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
@@ -58,14 +62,16 @@ const FASES = [
     ],
     pecas: [
       { cor: "bloco-1", matriz: [[1, 1, 1, 1]] },
-      { cor: "bloco-4", matriz: [[1, 1]] }
+      { cor: "bloco-3", matriz: [[1, 1, 1]] },
+      { cor: "bloco-4", matriz: [[1, 1]] },
+      { cor: "bloco-5", matriz: [[1], [1], [1]] }
     ]
   },
   {
     numero: 4,
-    dicaInicial: "Fase 4: Encaixe o quadrado 2x2 para completar duas linhas juntas!",
-    dicaErro: "Dica de lógica: Um bloco 2x2 ocupa duas linhas e duas colunas ao mesmo tempo.",
-    explicacaoAcerto: "Combo duplo! Limpar duas linhas juntas economiza movimentos.",
+    dicaInicial: "Fase 4: Escolha a peça que fecha as duas linhas de baixo ao mesmo tempo!",
+    dicaErro: "Dica de lógica: Você precisa preencher um espaço de 2 linhas por 2 colunas.",
+    explicacaoAcerto: "Combo duplo! O quadrado 2x2 limpou duas linhas em uma única jogada.",
     tabuleiro: [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
@@ -75,14 +81,16 @@ const FASES = [
       [1, 1, 1, 1, 0, 0]
     ],
     pecas: [
-      { cor: "bloco-5", matriz: [[1, 1], [1, 1]] }
+      { cor: "bloco-2", matriz: [[1, 1, 1]] },
+      { cor: "bloco-5", matriz: [[1, 1], [1, 1]] },
+      { cor: "bloco-3", matriz: [[1, 0], [1, 1]] }
     ]
   },
   {
     numero: 5,
-    dicaInicial: "Fase 5: Cruzamento! Complete uma linha e uma coluna ao mesmo tempo.",
-    dicaErro: "Dica de lógica: Procure o ponto onde a linha incompleta cruza com a coluna incompleta.",
-    explicacaoAcerto: "Brilhante! Uma única peça resolveu o cruzamento entre linha e coluna.",
+    dicaInicial: "Fase 5: Cruzamento! Escolha a peça exata para fechar linha e coluna juntas.",
+    dicaErro: "Dica de lógica: Só existe 1 espaço vazio onde a linha cruza com a coluna.",
+    explicacaoAcerto: "Brilhante! Você analisou o cruzamento antes de escolher a peça.",
     tabuleiro: [
       [0, 0, 1, 0, 0, 0],
       [0, 0, 1, 0, 0, 0],
@@ -92,14 +100,17 @@ const FASES = [
       [0, 0, 1, 0, 0, 0]
     ],
     pecas: [
-      { cor: "bloco-2", matriz: [[1]] }
+      { cor: "bloco-4", matriz: [[1, 1]] },
+      { cor: "bloco-2", matriz: [[1]] },
+      { cor: "bloco-1", matriz: [[1], [1]] },
+      { cor: "bloco-5", matriz: [[1, 1], [1, 1]] }
     ]
   },
   {
     numero: 6,
-    dicaInicial: "Fase 6: A ordem importa! Veja qual peça libera espaço para a outra.",
-    dicaErro: "Dica de lógica: Se você colocar a peça errada primeiro, pode bloquear a passagem!",
-    explicacaoAcerto: "Ótimo planejamento! Pensar na ordem dos passos é a base dos algoritmos.",
+    dicaInicial: "Fase 6: Escolha as 2 peças certas e coloque na ordem para não travar!",
+    dicaErro: "Dica de lógica: Se usar a peça errada, vai sobrar bloco isolado no tabuleiro.",
+    explicacaoAcerto: "Ótimo planejamento! Você selecionou os dados certos na ordem certa.",
     tabuleiro: [
       [0, 0, 0, 0, 1, 0],
       [0, 0, 0, 0, 1, 0],
@@ -110,14 +121,16 @@ const FASES = [
     ],
     pecas: [
       { cor: "bloco-3", matriz: [[1, 1]] },
-      { cor: "bloco-1", matriz: [[1]] }
+      { cor: "bloco-4", matriz: [[1, 1, 1]] },
+      { cor: "bloco-1", matriz: [[1]] },
+      { cor: "bloco-2", matriz: [[1], [1]] }
     ]
   },
   {
     numero: 7,
-    dicaInicial: "Fase 7: Encaixe a peça em formato de 'L' para limpar tudo.",
-    dicaErro: "Dica de lógica: Observe o formato em 'L' do espaço vazio no canto inferior direito.",
-    explicacaoAcerto: "Mandou bem! Reconhecer formatos geométricos evita deixar buracos isolados.",
+    dicaInicial: "Fase 7: Observe o formato vazio no canto direito e escolha o 'L' correto.",
+    dicaErro: "Dica de lógica: Compare a rotação das peças em 'L' com o buraco vazio no tabuleiro.",
+    explicacaoAcerto: "Mandou bem! Comparar formatos geométricos é puro reconhecimento de padrões.",
     tabuleiro: [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
@@ -127,14 +140,17 @@ const FASES = [
       [1, 1, 1, 1, 0, 0]
     ],
     pecas: [
-      { cor: "bloco-4", matriz: [[0, 1], [1, 1]] }
+      { cor: "bloco-1", matriz: [[1, 0], [1, 1]] },
+      { cor: "bloco-4", matriz: [[0, 1], [1, 1]] },
+      { cor: "bloco-2", matriz: [[1, 1], [1, 0]] },
+      { cor: "bloco-5", matriz: [[1, 1], [0, 1]] }
     ]
   },
   {
     numero: 8,
-    dicaInicial: "Fase 8: Combine 2 peças para limpar duas colunas e uma linha.",
-    dicaErro: "Dica de lógica: Preencha primeiro as colunas da esquerda antes de fechar a linha.",
-    explicacaoAcerto: "Excelente! Você organizou todas as peças sem deixar nenhum dado perdido.",
+    dicaInicial: "Fase 8: Escolha 2 peças entre as 4 opções para limpar duas colunas e uma linha.",
+    dicaErro: "Dica de lógica: Use duas peças verticais de 2 blocos nas colunas da esquerda.",
+    explicacaoAcerto: "Excelente! Você filtrou as peças desnecessárias e limpou todo o espaço.",
     tabuleiro: [
       [1, 1, 0, 0, 0, 0],
       [1, 1, 0, 0, 0, 0],
@@ -145,14 +161,16 @@ const FASES = [
     ],
     pecas: [
       { cor: "bloco-2", matriz: [[1], [1]] },
-      { cor: "bloco-5", matriz: [[1], [1]] }
+      { cor: "bloco-3", matriz: [[1, 1]] },
+      { cor: "bloco-5", matriz: [[1], [1]] },
+      { cor: "bloco-1", matriz: [[1, 1], [1, 1]] }
     ]
   },
   {
     numero: 9,
-    dicaInicial: "Fase 9: Desafio de precisão! Encaixe as 3 peças sem sobrar nenhum bloco.",
-    dicaErro: "Dica de lógica: Analise o tabuleiro inteiro antes de soltar a primeira peça.",
-    explicacaoAcerto: "Incrível! Você pensou como um programador otimizando a memória RAM.",
+    dicaInicial: "Fase 9: Desafio de precisão! Selecione 3 das 4 peças para encaixar sem sobras.",
+    dicaErro: "Dica de lógica: Encaixe as barras de 3, 2 e 1 bloco nas três últimas linhas.",
+    explicacaoAcerto: "Incrível! Você pensou como um programador organizando a memória RAM.",
     tabuleiro: [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
@@ -163,14 +181,15 @@ const FASES = [
     ],
     pecas: [
       { cor: "bloco-1", matriz: [[1, 1, 1]] },
+      { cor: "bloco-5", matriz: [[1, 1], [1, 1]] },
       { cor: "bloco-3", matriz: [[1, 1]] },
       { cor: "bloco-4", matriz: [[1]] }
     ]
   },
   {
     numero: 10,
-    dicaInicial: "Fase Final (10/10): Limpe todo o tabuleiro fechando linhas e coluna juntas!",
-    dicaErro: "Dica de lógica: Feche as duas linhas de baixo e a coluna da direita ao mesmo tempo!",
+    dicaInicial: "Fase Final (10/10): Escolha a peça mestra que limpa 2 linhas e 1 coluna juntas!",
+    dicaErro: "Dica de lógica: Só uma das 4 peças preenche o canto inferior direito por completo.",
     explicacaoAcerto: "Parabéns! Você dominou o raciocínio lógico e zerou o Block Blast Lógica!",
     tabuleiro: [
       [0, 0, 0, 0, 0, 1],
@@ -181,7 +200,10 @@ const FASES = [
       [1, 1, 1, 1, 0, 0]
     ],
     pecas: [
-      { cor: "bloco-5", matriz: [[1, 1], [1, 1]] }
+      { cor: "bloco-2", matriz: [[1, 1, 1]] },
+      { cor: "bloco-3", matriz: [[1, 0], [1, 1]] },
+      { cor: "bloco-5", matriz: [[1, 1], [1, 1]] },
+      { cor: "bloco-1", matriz: [[1], [1], [1]] }
     ]
   }
 ];
@@ -551,7 +573,7 @@ function avaliarEstadoDaFase() {
 
   const pecasRestantes = pecasDisponiveis.filter(function (p) { return !p.usada; });
 
-  // Acabaram as peças, mas ainda sobraram blocos no tabuleiro
+  // Acabaram todas as opções de peças, mas ainda sobraram blocos no tabuleiro
   if (pecasRestantes.length === 0) {
     exibirFeedback(
       "Sobraram blocos sem limpar! " + fase.dicaErro + " Reiniciando fase...",
