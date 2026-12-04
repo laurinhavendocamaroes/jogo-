@@ -132,7 +132,7 @@ const FASES = [
   },
   {
     numero: 8,
-    dicaInicial: "Fase 8: Combine 3 peças para limpar duas colunas e uma linha.",
+    dicaInicial: "Fase 8: Combine 2 peças para limpar duas colunas e uma linha.",
     dicaErro: "Dica de lógica: Preencha primeiro as colunas da esquerda antes de fechar a linha.",
     explicacaoAcerto: "Excelente! Você organizou todas as peças sem deixar nenhum dado perdido.",
     tabuleiro: [
@@ -169,7 +169,7 @@ const FASES = [
   },
   {
     numero: 10,
-    dicaInicial: "Fase Final (10/10): Limpe todo o tabuleiro usando as 3 peças estratégicas!",
+    dicaInicial: "Fase Final (10/10): Limpe todo o tabuleiro fechando linhas e coluna juntas!",
     dicaErro: "Dica de lógica: Feche as duas linhas de baixo e a coluna da direita ao mesmo tempo!",
     explicacaoAcerto: "Parabéns! Você dominou o raciocínio lógico e zerou o Block Blast Lógica!",
     tabuleiro: [
@@ -223,231 +223,18 @@ function iniciarJogo() {
 function carregarFase(indice) {
   const fase = FASES[indice];
   // Faz uma cópia profunda da matriz do tabuleiro para não alterar a original
-  gradeAtual = fase.tabuleiro.map(linha =>/*
- * MODELO DE JOGO — Jogos VR
- * -------------------------
- * Este arquivo é seu. Troque a lógica, o placar e as regras.
- * O que NÃO deve mudar é o contrato com o portal, explicado abaixo.
- */
-(function () {
-  "use strict";
-
-  // 1. Configuração: mude à vontade.
-  var CONFIG = {
-    rounds: 10,
-    title: "Clique no Alvo",
-  };
-
-  var state = {
-    score: 0,
-    round: 0,
-    startedAt: null,
-    finished: false,
-    timerId: null,
-  };
-
-  var els = {
-    board: document.getElementById("board"),
-    score: document.getElementById("score"),
-    total: document.getElementById("total"),
-    timer: document.getElementById("timer"),
-    hint: document.getElementById("start-hint"),
-    restart: document.getElementById("restart"),
-    result: document.getElementById("result"),
-    resultText: document.getElementById("result-text"),
-    playAgain: document.getElementById("play-again"),
-  };
-
-  // 2. Avisa o portal que o jogo carregou.
-  window.parent.postMessage({ type: "vrgame:ready" }, "*");
-
-  function formatTime(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
-  }
-
-  function startTimer() {
-    if (state.startedAt) return;
-    state.startedAt = Date.now();
-    state.timerId = window.setInterval(function () {
-      els.timer.textContent = formatTime(Date.now() - state.startedAt);
-    }, 100);
-  }
-
-  function stopTimer() {
-    if (state.timerId) {
-      window.clearInterval(state.timerId);
-      state.timerId = null;
-    }
-  }
-
-  function spawnTarget() {
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-
-    var size = 64;
-    var maxX = Math.max(0, els.board.clientWidth - size - 8);
-    var maxY = Math.max(0, els.board.clientHeight - size - 8);
-
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "target";
-    button.setAttribute("aria-label", "Alvo " + (state.round + 1));
-    button.style.left = 4 + Math.random() * maxX + "px";
-    button.style.top = 4 + Math.random() * maxY + "px";
-    button.addEventListener("click", hitTarget);
-    els.board.appendChild(button);
-    button.focus();
-  }
-
-  function hitTarget() {
-    if (state.finished) return;
-    startTimer();
-
-    state.score += 1;
-    state.round += 1;
-    els.score.textContent = String(state.score);
-
-    if (state.round >= CONFIG.rounds) {
-      finish();
-      return;
-    }
-
-    spawnTarget();
-  }
-
-  function finish() {
-    state.finished = true;
-    stopTimer();
-    var timeMs = state.startedAt ? Date.now() - state.startedAt : 0;
-
-    els.result.hidden = false;
-    els.resultText.textContent =
-      "Você acertou " +
-      state.score +
-      " de " +
-      CONFIG.rounds +
-      " alvos em " +
-      formatTime(timeMs) +
-      ".";
-
-    // 3. Avisa o portal que a partida terminou e envia o resultado.
-    window.parent.postMessage(
-      {
-        type: "vrgame:finish",
-        score: state.score,
-        maxScore: CONFIG.rounds,
-        timeMs: timeMs,
-        detail: { mode: "template" },
-      },
-      "*"
-    );
-  }
-
-  function reset() {
-    stopTimer();
-    state.score = 0;
-    state.round = 0;
-    state.startedAt = null;
-    state.finished = false;
-    els.score.textContent = "0";
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.hint.hidden = false;
-    els.total.textContent = String(CONFIG.rounds);
-
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-  }
-
-  // 4. O portal avisa se o tema é claro ou escuro.
-  function applyTheme(theme) {
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
-    }
-  }
-
-  // Na nova aba não existe portal: ?theme= > localStorage > preferência do sistema.
-  function preferredTheme() {
-    try {
-      var fromQuery = new URLSearchParams(window.location.search).get("theme");
-      if (fromQuery === "dark" || fromQuery === "light") return fromQuery;
-    } catch (error) {
-      // URLSearchParams indisponível: segue para a próxima opção
-    }
-
-    try {
-      var saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch (error) {
-      // armazenamento bloqueado: usa a preferência do sistema
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
-  var lastHeight = 0;
-
-  function reportHeight() {
-    var height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(height - lastHeight) < 4) return;
-    lastHeight = height;
-    window.parent.postMessage({ type: "vrgame:resize", height: height }, "*");
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-
-    if (event.data.type === "vrgame:theme") {
-      applyTheme(event.data.theme);
-    }
-
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle(
-        "is-fullscreen",
-        Boolean(event.data.fullscreen)
-      );
-    }
+  gradeAtual = fase.tabuleiro.map(function (linha) {
+    return linha.slice();
   });
-
-  els.board.addEventListener("pointerdown", function () {
-    if (state.round === 0 && !state.finished) {
-      els.hint.hidden = true;
-      spawnTarget();
-    }
-  });
-
-  els.restart.addEventListener("click", reset);
-  els.playAgain.addEventListener("click", reset);
-
-  applyTheme(preferredTheme());
-
-  if (window.self === window.top) {
-    document.documentElement.classList.add("is-standalone");
-  }
-
-  window.addEventListener("storage", function (event) {
-    if (event.key === "theme") applyTheme(event.newValue);
-  });
-
-  window.addEventListener("resize", reportHeight);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-  window.requestAnimationFrame(reportHeight);
-
-  els.total.textContent = String(CONFIG.rounds);
-  document.getElementById("title").textContent = CONFIG.title;
-})();
- [...linha]);
   // Clona as peças da rodada marcando todas como não usadas
-  pecasDisponiveis = fase.pecas.map((peca, idx) => ({
-    id: idx,
-    cor: peca.cor,
-    matriz: peca.matriz,
-    usada: false
-  }));
+  pecasDisponiveis = fase.pecas.map(function (peca, idx) {
+    return {
+      id: idx,
+      cor: peca.cor,
+      matriz: peca.matriz,
+      usada: false
+    };
+  });
 
   atualizarPlacar();
   exibirFeedback(fase.dicaInicial, "neutro");
@@ -458,14 +245,14 @@ function carregarFase(indice) {
 
 // Atualiza os textos de fase e pontos
 function atualizarPlacar() {
-  elTextoFase.textContent = `${indiceFaseAtual + 1} / ${FASES.length}`;
+  elTextoFase.textContent = (indiceFaseAtual + 1) + " / " + FASES.length;
   elTextoPontos.textContent = pontos;
 }
 
 // Mostra mensagens educativas na caixa de feedback
-function exibirFeedback(mensagem, tipo = "neutro") {
+function exibirFeedback(mensagem, tipo) {
   elFeedback.textContent = mensagem;
-  elFeedback.className = `feedback ${tipo}`;
+  elFeedback.className = "feedback " + (tipo || "neutro");
 }
 
 // Desenha o tabuleiro 6x6 na tela
@@ -493,7 +280,7 @@ function desenharTabuleiro() {
 function desenharBandeja() {
   elBandeja.innerHTML = "";
 
-  pecasDisponiveis.forEach((peca, index) => {
+  pecasDisponiveis.forEach(function (peca, index) {
     const slot = document.createElement("div");
     slot.classList.add("slot-peca");
     if (peca.usada) {
@@ -505,7 +292,7 @@ function desenharBandeja() {
 
     const gradeMini = document.createElement("div");
     gradeMini.classList.add("grade-peca");
-    gradeMini.style.gridTemplateColumns = `repeat(${colunas}, 20px)`;
+    gradeMini.style.gridTemplateColumns = "repeat(" + colunas + ", 20px)";
 
     for (let l = 0; l < linhas; l++) {
       for (let c = 0; c < colunas; c++) {
@@ -523,7 +310,9 @@ function desenharBandeja() {
 
     // Eventos de início de arraste (funciona tanto para mouse quanto para toque)
     if (!peca.usada) {
-      slot.addEventListener("pointerdown", (evento) => iniciarArraste(evento, index));
+      slot.addEventListener("pointerdown", function (evento) {
+        iniciarArraste(evento, index);
+      });
     }
 
     elBandeja.appendChild(slot);
@@ -540,7 +329,7 @@ function iniciarArraste(evento, index) {
   const linhas = peca.matriz.length;
   const colunas = peca.matriz[0].length;
   elFantasma.innerHTML = "";
-  elFantasma.style.gridTemplateColumns = `repeat(${colunas}, 36px)`;
+  elFantasma.style.gridTemplateColumns = "repeat(" + colunas + ", 36px)";
 
   for (let l = 0; l < linhas; l++) {
     for (let c = 0; c < colunas; c++) {
@@ -560,8 +349,8 @@ function iniciarArraste(evento, index) {
 
 // Atualiza a posição da peça enquanto o jogador arrasta
 function moverFantasma(x, y) {
-  elFantasma.style.left = `${x}px`;
-  elFantasma.style.top = `${y}px`;
+  elFantasma.style.left = x + "px";
+  elFantasma.style.top = y + "px";
   atualizarPreviaNoTabuleiro(x, y);
 }
 
@@ -610,7 +399,7 @@ function atualizarPreviaNoTabuleiro(x, y) {
           destC < TAMANHO_TABULEIRO
         ) {
           const elCel = elTabuleiro.querySelector(
-            `.celula[data-linha="${destL}"][data-coluna="${destC}"]`
+            '.celula[data-linha="' + destL + '"][data-coluna="' + destC + '"]'
           );
           if (elCel) {
             elCel.classList.add(podeEncaixar ? "previa-valida" : "previa-invalida");
@@ -623,7 +412,9 @@ function atualizarPreviaNoTabuleiro(x, y) {
 
 function limparPrevias() {
   const celulas = elTabuleiro.querySelectorAll(".celula");
-  celulas.forEach(c => c.classList.remove("previa-valida", "previa-invalida"));
+  celulas.forEach(function (c) {
+    c.classList.remove("previa-valida", "previa-invalida");
+  });
 }
 
 // Verifica se a peça cabe na posição desejada sem sair da borda ou bater em outro bloco
@@ -690,7 +481,7 @@ function verificarLinhasEColunas() {
   const colunasCompletas = [];
 
   for (let l = 0; l < TAMANHO_TABULEIRO; l++) {
-    if (gradeAtual[l].every(cel => cel !== 0)) {
+    if (gradeAtual[l].every(function (cel) { return cel !== 0; })) {
       linhasCompletas.push(l);
     }
   }
@@ -712,14 +503,14 @@ function verificarLinhasEColunas() {
 
   if (totalLimpas > 0) {
     // Limpa as linhas completas
-    linhasCompletas.forEach(l => {
+    linhasCompletas.forEach(function (l) {
       for (let c = 0; c < TAMANHO_TABULEIRO; c++) {
         gradeAtual[l][c] = 0;
       }
     });
 
     // Limpa as colunas completas
-    colunasCompletas.forEach(c => {
+    colunasCompletas.forEach(function (c) {
       for (let l = 0; l < TAMANHO_TABULEIRO; l++) {
         gradeAtual[l][c] = 0;
       }
@@ -737,7 +528,9 @@ function verificarLinhasEColunas() {
 // Verifica se o jogador venceu a fase, se ainda tem jogadas ou se ficou travado
 function avaliarEstadoDaFase() {
   const fase = FASES[indiceFaseAtual];
-  const tabuleiroVazio = gradeAtual.every(linha => linha.every(cel => cel === 0));
+  const tabuleiroVazio = gradeAtual.every(function (linha) {
+    return linha.every(function (cel) { return cel === 0; });
+  });
 
   // Vitória da fase: todos os blocos foram limpos!
   if (tabuleiroVazio) {
@@ -745,7 +538,7 @@ function avaliarEstadoDaFase() {
     atualizarPlacar();
     exibirFeedback(fase.explicacaoAcerto, "sucesso");
 
-    setTimeout(() => {
+    setTimeout(function () {
       if (indiceFaseAtual + 1 < FASES.length) {
         indiceFaseAtual++;
         carregarFase(indiceFaseAtual);
@@ -756,20 +549,22 @@ function avaliarEstadoDaFase() {
     return;
   }
 
-  const pecasRestantes = pecasDisponiveis.filter(p => !p.usada);
+  const pecasRestantes = pecasDisponiveis.filter(function (p) { return !p.usada; });
 
   // Acabaram as peças, mas ainda sobraram blocos no tabuleiro
   if (pecasRestantes.length === 0) {
     exibirFeedback(
-      `Sobraram blocos sem limpar! ${fase.dicaErro} Reiniciando fase...`,
+      "Sobraram blocos sem limpar! " + fase.dicaErro + " Reiniciando fase...",
       "erro"
     );
-    setTimeout(() => carregarFase(indiceFaseAtual), 2300);
+    setTimeout(function () {
+      carregarFase(indiceFaseAtual);
+    }, 2300);
     return;
   }
 
   // Verifica se alguma das peças restantes ainda cabe em algum lugar do tabuleiro
-  const existeJogadaPossivel = pecasRestantes.some(peca => {
+  const existeJogadaPossivel = pecasRestantes.some(function (peca) {
     for (let l = 0; l < TAMANHO_TABULEIRO; l++) {
       for (let c = 0; c < TAMANHO_TABULEIRO; c++) {
         if (verificarEncaixe(peca.matriz, l, c)) {
@@ -782,10 +577,12 @@ function avaliarEstadoDaFase() {
 
   if (!existeJogadaPossivel) {
     exibirFeedback(
-      `Sem espaço para encaixar as peças! ${fase.dicaErro} Reiniciando fase...`,
+      "Sem espaço para encaixar as peças! " + fase.dicaErro + " Reiniciando fase...",
       "erro"
     );
-    setTimeout(() => carregarFase(indiceFaseAtual), 2300);
+    setTimeout(function () {
+      carregarFase(indiceFaseAtual);
+    }, 2300);
   }
 }
 
@@ -798,42 +595,40 @@ function concluirJogo() {
   elPontosFinais.textContent = pontos;
   elTelaVitoria.classList.remove("oculto");
 
-  // Envia mensagem de conclusão conforme contrato do portal
-  window.parent.postMessage(
-    {
-      type: "vrgame:finish",
-      score: pontos,
-      maxScore: pontuacaoMaxima,
-      timeMs: tempoTotalMs,
-      detail: { jogo: "block-blast-logica" }
-    },
-    "*"
-  );
+  const mensagemFinal = {
+    type: "vrgame:finish",
+    score: pontos,
+    maxScore: pontuacaoMaxima,
+    timeMs: tempoTotalMs,
+    detail: { jogo: "block-blast-logica" }
+  };
+
+  window.parent.postMessage(mensagemFinal, "*");
 }
 
 // Eventos globais de movimento e soltura do ponteiro
-window.addEventListener("pointermove", (evento) => {
+window.addEventListener("pointermove", function (evento) {
   if (pecaArrastadaIndex !== null) {
     moverFantasma(evento.clientX, evento.clientY);
   }
 });
 
-window.addEventListener("pointerup", () => {
+window.addEventListener("pointerup", function () {
   if (pecaArrastadaIndex !== null) {
     finalizarArraste();
   }
 });
 
 // Botões de controle da interface
-document.getElementById("btn-reiniciar-fase").addEventListener("click", () => {
+document.getElementById("btn-reiniciar-fase").addEventListener("click", function () {
   carregarFase(indiceFaseAtual);
 });
 
-document.getElementById("btn-jogar-novamente").addEventListener("click", () => {
+document.getElementById("btn-jogar-novamente").addEventListener("click", function () {
   iniciarJogo();
 });
 
-document.getElementById("btn-tema").addEventListener("click", () => {
+document.getElementById("btn-tema").addEventListener("click", function () {
   const html = document.documentElement;
   const temaAtual = html.getAttribute("data-theme");
   const novoTema = temaAtual === "dark" ? "light" : "dark";
@@ -850,7 +645,7 @@ function notificarAlturaPortal() {
 }
 
 // Escuta mensagens vindas do portal (tema e tela cheia)
-window.addEventListener("message", (evento) => {
+window.addEventListener("message", function (evento) {
   const dados = evento.data;
   if (!dados || typeof dados !== "object") return;
 
@@ -860,9 +655,9 @@ window.addEventListener("message", (evento) => {
 
   if (dados.type === "vrgame:fullscreen") {
     if (dados.fullscreen && !document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen().catch(function () {});
     } else if (!dados.fullscreen && document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch(function () {});
     }
   }
 });
@@ -870,7 +665,7 @@ window.addEventListener("message", (evento) => {
 window.addEventListener("resize", notificarAlturaPortal);
 
 // Inicia o jogo e avisa ao portal que está pronto
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", function () {
   iniciarJogo();
   window.parent.postMessage({ type: "vrgame:ready" }, "*");
 });
